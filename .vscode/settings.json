@@ -3,5 +3,7 @@
     "source.fixAll": "explicit",
     "source.organizeImports": "explicit",
     "source.sortMembers": "explicit"
-  }
+  },
+  "tailwindCSS.classAttributes": ["className"],
+  "tailwindCSS.experimental.configFile": "tailwind.config.js"
 }
