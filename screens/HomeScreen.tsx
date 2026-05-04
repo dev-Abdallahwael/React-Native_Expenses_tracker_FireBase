@@ -1,7 +1,11 @@
-import React, { useState } from 'react';
-import { View, FlatList, Text } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, FlatList, Text, ActivityIndicator } from 'react-native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import axios from 'axios';
 import Header from '../components/Header';
 import BillCard from '../components/BillCard';
+
+const FIREBASE_URL = 'https://reactnative-399da-default-rtdb.firebaseio.com';
 
 interface Bill {
   id: string;
@@ -11,40 +15,72 @@ interface Bill {
   category: string;
 }
 
-export default function HomeScreen({ navigation }: any) {
-  const [bills, setBills] = useState<Bill[]>([
-    {
-      id: '1',
-      name: 'Electricity',
-      amount: 120,
-      dueDate: '15th',
-      category: 'Utilities',
-    },
-    {
-      id: '2',
-      name: 'Internet',
-      amount: 60,
-      dueDate: '20th',
-      category: 'Utilities',
-    },
-  ]);
+export default function HomeScreen() {
+  const navigation = useNavigation();
+  
+  const [bills, setBills] = useState<Bill[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch bills when screen is focused
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchBills();
+    }, [])
+  );
+
+  const fetchBills = async () => {
+    try {
+      setLoading(true);
+      const response = await axios.get(`${FIREBASE_URL}/bills.json`);
+      
+      if (!response.data) {
+        setBills([]);
+      } else {
+        // Convert Firebase object to array
+        const billsArray: Bill[] = Object.entries(response.data).map(([key, value]: [string, any]) => ({
+          id: key,
+          ...value,
+        }));
+        setBills(billsArray);
+      }
+    } catch (error) {
+      console.error('Error fetching bills:', error);
+      alert('Failed to load bills');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleAddPress = () => {
-    navigation.navigate('AddBill');
+    navigation.navigate('AddBill' as never);
   };
 
-  const handleDelete = (id: string) => {
-    setBills(bills.filter(bill => bill.id !== id));
-    alert('Bill deleted');
+  const handleDelete = async (id: string) => {
+    try {
+      await axios.delete(`${FIREBASE_URL}/bills/${id}.json`);
+      setBills(bills.filter(bill => bill.id !== id));
+      alert('Bill deleted');
+    } catch (error) {
+      console.error('Error deleting bill:', error);
+      alert('Failed to delete bill');
+    }
   };
 
-  const handleEdit = (bill: Bill) => {
-    alert(`Edit ${bill.name}`);
-  };
+  // Calculate total amount of all bills
+  const totalAmount = bills.reduce((sum, bill) => sum + bill.amount, 0);
+
+  if (loading) {
+    return (
+      <View className="flex-1 bg-gray-50 items-center justify-center">
+        <ActivityIndicator size="large" color="#9333ea" />
+        <Text className="mt-4 text-gray-600">Loading bills...</Text>
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-gray-50">
-      <Header onAddPress={handleAddPress} totalBills={bills.length} />
+      <Header onAddPress={handleAddPress} totalBills={totalAmount} />
 
       {bills.length === 0 ? (
         <View className="flex-1 items-center justify-center">
@@ -61,7 +97,6 @@ export default function HomeScreen({ navigation }: any) {
             <BillCard
               bill={item}
               onDelete={handleDelete}
-              onEdit={handleEdit}
             />
           )}
           contentContainerStyle={{ paddingTop: 16, paddingBottom: 20 }}

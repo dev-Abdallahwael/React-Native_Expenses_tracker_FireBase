@@ -1,6 +1,6 @@
-import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Ionicons from "@expo/vector-icons/Ionicons";
+import React from "react";
+import { Alert, Text, TouchableOpacity, View } from "react-native";
 
 interface Bill {
   id: string;
@@ -13,44 +13,78 @@ interface Bill {
 interface BillCardProps {
   bill: Bill;
   onDelete: (id: string) => void;
-  onEdit: (bill: Bill) => void;
 }
 
-export default function BillCard({ bill, onDelete, onEdit }: BillCardProps) {
+export default function BillCard({ bill, onDelete }: BillCardProps) {
+
+  function handleDelete() {
+    Alert.alert(
+      "Delete Bill",
+      `Are you sure you want to delete "${bill.name}"?`,
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () => onDelete(bill.id),
+        },
+      ]
+    );
+  }
+
   return (
-    <View className="bg-white mx-4 mb-3 p-4 rounded-lg border border-gray-200">
-      <View className="flex-row justify-between items-start mb-3">
-        <View className="flex-1">
-          <Text className="text-lg font-bold text-black">{bill.name}</Text>
-          <Text className="text-sm text-gray-500 mt-1">{bill.category}</Text>
+    <View className="bg-white mx-4 mb-3 p-4 border border-purple-400/35 py-4 rounded-2xl">
+
+      {/* Top Row */}
+      <View className="flex-row justify-between items-start mb-4">
+        <View>
+          <Text className="text-sm text-gray-500 mb-1">Amount</Text>
+          <Text className="text-2xl font-bold text-green-600">
+            ${bill.amount.toFixed(2)}
+          </Text>
         </View>
-        <Text className="text-xl font-bold text-green-600">
-          ${bill.amount.toFixed(2)}
+
+        <TouchableOpacity
+          onPress={handleDelete}
+          className="bg-red-500 p-2 rounded-lg items-center justify-center"
+        >
+          <Ionicons name="trash" size={20} color="white" />
+        </TouchableOpacity>
+      </View>
+
+      {/* Bottom Row */}
+      <View>
+        <Text className="text-lg font-bold text-black mb-2">
+          {bill.name}
         </Text>
+
+        <View className="flex-row items-center gap-6">
+
+          {/* Category */}
+          <View className="flex-1">
+            <Text className="text-xs text-gray-400 mb-1">Category</Text>
+            <Text className="text-sm text-gray-700 font-semibold">
+              {bill.category}
+            </Text>
+          </View>
+
+          {/* Due Date */}
+          <View className="flex-1 flex-row items-center">
+            <Ionicons name="calendar-outline" size={16} color="#666" />
+            <View className="ml-2">
+              <Text className="text-xs text-gray-400">Date</Text>
+              <Text className="text-sm text-gray-700 font-semibold">
+                {bill.dueDate}
+              </Text>
+            </View>
+          </View>
+
+        </View>
       </View>
 
-      <View className="flex-row items-center mb-4">
-        <Ionicons name="calendar-outline" size={16}  />
-        <Text className="ml-2 text-sm text-gray-600">{bill.dueDate}</Text>
-      </View>
-
-      <View className="flex-row gap-2">
-        <TouchableOpacity
-          onPress={() => onEdit(bill)}
-          className="flex-1 bg-blue-100 py-2 rounded-lg items-center flex-row justify-center"
-        >
-          <Ionicons name="pencil" size={16} />
-          <Text className="text-blue-600 font-semibold ml-2">Edit</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => onDelete(bill.id)}
-          className="flex-1 bg-red-100 py-2 rounded-lg items-center flex-row justify-center"
-        >
-          <Ionicons name="trash" size={16} />
-          <Text className="text-red-600 font-semibold ml-2">Delete</Text>
-        </TouchableOpacity>
-      </View>
     </View>
   );
 }
