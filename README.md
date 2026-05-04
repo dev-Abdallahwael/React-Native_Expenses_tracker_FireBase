@@ -1,50 +1,102 @@
-# Welcome to your Expo app 👋
+# 💸 Bills Manager App (React Native + Firebase)
+A modern **Bills Management App** built with **React Native**, using **Firebase** and APIs for real-time data handling.
+Focuses on **clean UI, smooth UX, and practical mobile app architecture**.
+---
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## 🚀 Features
+* ➕ Add new bills
+* 📋 Fetch and display bills from API / Firebase
+* 🗑️ Delete bills with confirmation
+* 📅 Pick due date (restricted to 2026)
+* 📂 Select category using modal
+* 🔄 Real-time updates with Firebase
+* 🎨 Modern UI with gradients and NativeWind
 
-## Get started
+---
 
-1. Install dependencies
+## 🧠 Concepts Used
+* React Native components
+* Stack Navigation
+* useState & async data handling
+* API integration (CRUD operations)
+* Firebase (database / backend)
+* Form handling & validation
+* Modals & Date Picker
+* Component-based architecture
 
-   ```bash
-   npm install
-   ```
+---
 
-2. Start the app
+## 📡 Data Handling
+* Data fetched from **Firebase / API**
+* Async operations:
 
-   ```bash
-   npx expo start
-   ```
+  * GET → fetch bills
+  * POST → add bill
+  * DELETE → remove bill
+* UI updates based on response
 
-In the output, you'll find options to open the app in a
+---
+## 🔥 Firebase Integration
+* Stores bills data in backend
+* Handles:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+  * Data persistence
+  * Real-time updates (if enabled)
+* Config stored in:
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+---
 
-## Get a fresh project
+## 🧾 Form Features
+* Fields:
 
-When you're ready, run:
+  * Bill Name
+  * Amount
+  * Due Date (Date Picker)
+  * Category (Modal)
+* Validation:
 
-```bash
-npm run reset-project
+  * All fields required
+* Date restricted to **year 2026 only**
+
+---
+## 🧭 Navigation
+* Stack Navigation
+* Custom gradient header
+* Screen flow:
+
+  * Home → Add Bill → Back
+
+---
+## 🎨 Styling
+* NativeWind (Tailwind for React Native)
+* LinearGradient for buttons & header
+* Clean and modern UI design
+---
+
+## 📦 Dependencies
+```text id="t6k1mv"
+- @react-navigation/native
+- @react-navigation/native-stack
+- expo-linear-gradient
+- @react-native-community/datetimepicker
+- @expo/vector-icons
+- nativewind
+- firebase
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
+## 🎯 Goal of the Project
+* Practice real-world app structure
+* Work with APIs and Firebase
+* Manage async data in React Native
+* Build clean UI with reusable components
 
-## Learn more
+---
+## 📌 Notes
+* Uses Firebase as backend
+* Supports basic CRUD operations
+* Designed as a scalable starter app
 
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+---
+## 👨‍💻 Author
+Abdallah Wael

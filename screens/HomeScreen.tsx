@@ -93,12 +93,13 @@ export default function HomeScreen() {
         <FlatList
           data={bills}
           keyExtractor={item => item.id}
-          renderItem={({ item }) => (
-            <BillCard
-              bill={item}
-              onDelete={handleDelete}
-            />
-          )}
+        renderItem={({ item, index }) => (
+          <BillCard
+            bill={item}
+            onDelete={handleDelete}
+            index={index}   // 👈 ADD THIS
+          />
+        )}
           contentContainerStyle={{ paddingTop: 16, paddingBottom: 20 }}
         />
       )}

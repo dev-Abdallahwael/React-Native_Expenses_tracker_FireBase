@@ -10,6 +10,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  Animated,
 } from "react-native";
 
 interface BillFormProps {
@@ -40,7 +41,23 @@ export default function BillForm({ onSubmit, loading }: BillFormProps) {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
 
-  // Format date as DD-MM-YYYY
+  // ✅ ONLY ADDITION (animation value)
+  const scaleAnim = React.useRef(new Animated.Value(1)).current;
+
+  const handlePressIn = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 0.95,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const handlePressOut = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 1,
+      useNativeDriver: true,
+    }).start();
+  };
+
   const formatDate = (date: Date) => {
     const day = String(date.getDate()).padStart(2, "0");
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -48,7 +65,6 @@ export default function BillForm({ onSubmit, loading }: BillFormProps) {
     return `${day}-${month}-${year}`;
   };
 
-  // Handle date picker change
   const handleDateChange = (event: any, selectedDate: Date | undefined) => {
     if (selectedDate) {
       setDueDate(selectedDate);
@@ -57,13 +73,11 @@ export default function BillForm({ onSubmit, loading }: BillFormProps) {
     setShowDatePicker(false);
   };
 
-  // Handle category selection
   const handleCategorySelect = (selectedCategory: string) => {
     setCategory(selectedCategory);
     setShowCategoryModal(false);
   };
 
-  // Handle form submission
   const handleSubmit = () => {
     if (
       !name.trim() ||
@@ -82,7 +96,6 @@ export default function BillForm({ onSubmit, loading }: BillFormProps) {
       category: category,
     });
 
-    // Clear form
     setName("");
     setAmount("");
     setDueDate(new Date());
@@ -92,6 +105,7 @@ export default function BillForm({ onSubmit, loading }: BillFormProps) {
 
   return (
     <ScrollView className="flex-1 bg-slate-200 p-6 pt-12">
+
       {/* Bill Name */}
       <View className="mb-6">
         <Text className="text-gray-900 text-xl font-semibold mb-2">
@@ -106,7 +120,7 @@ export default function BillForm({ onSubmit, loading }: BillFormProps) {
         />
       </View>
 
-      {/* Amount with Dollar Icon */}
+      {/* Amount */}
       <View className="mb-6">
         <View className="flex-row items-center mb-2">
           <Ionicons name="cash" size={24} color="#22c55e" />
@@ -124,12 +138,15 @@ export default function BillForm({ onSubmit, loading }: BillFormProps) {
         />
       </View>
 
-      {/* Due Date with Calendar Icon */}
+      {/* Date */}
       <View className="mb-6">
         <View className="flex-row items-center mb-2">
           <Ionicons name="calendar" size={24} color="#007AFF" />
-          <Text className="text-gray-900 text-xl font-semibold ml-2">Date</Text>
+          <Text className="text-gray-900 text-xl font-semibold ml-2">
+            Date
+          </Text>
         </View>
+
         <TouchableOpacity
           onPress={() => setShowDatePicker(true)}
           className="bg-gray-100 p-3 rounded-lg flex-row items-center justify-between"
@@ -143,23 +160,24 @@ export default function BillForm({ onSubmit, loading }: BillFormProps) {
         </TouchableOpacity>
       </View>
 
-      {/* Date Picker Modal */}
+      {/* Date Picker */}
       {showDatePicker && (
         <DateTimePicker
           value={dueDate}
           mode="date"
           display="spinner"
           onChange={handleDateChange}
-          minimumDate={new Date(2026, 0, 1)} // Jan 1, 2026
-          maximumDate={new Date(2026, 11, 31)} // Dec 31, 2026
+          minimumDate={new Date(2026, 0, 1)}
+          maximumDate={new Date(2026, 11, 31)}
         />
       )}
 
-      {/* Category Dropdown */}
+      {/* Category */}
       <View className="mb-8">
         <Text className="text-gray-900 text-xl font-semibold mb-2">
           Category
         </Text>
+
         <TouchableOpacity
           onPress={() => setShowCategoryModal(true)}
           className={`p-3 rounded-lg flex-row items-center justify-between ${
@@ -181,7 +199,7 @@ export default function BillForm({ onSubmit, loading }: BillFormProps) {
         </TouchableOpacity>
       </View>
 
-      {/* Category Modal */}
+      {/* Modal */}
       <Modal
         visible={showCategoryModal}
         transparent={true}
@@ -225,7 +243,7 @@ export default function BillForm({ onSubmit, loading }: BillFormProps) {
 
             <TouchableOpacity
               onPress={() => setShowCategoryModal(false)}
-              className="bg-red-600  py-3 rounded-lg mt-4"
+              className="bg-red-600 py-3 rounded-lg mt-4"
             >
               <Text className="text-center text-white font-bold">Close</Text>
             </TouchableOpacity>
@@ -233,31 +251,37 @@ export default function BillForm({ onSubmit, loading }: BillFormProps) {
         </View>
       </Modal>
 
-      <TouchableOpacity
-        onPress={handleSubmit}
-        disabled={loading}
-        activeOpacity={0.8}
-      >
-        <LinearGradient
-          colors={["#9333ea", "#c026d3", "#ec4899"]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={{
-            paddingVertical: 16,
-            borderRadius: 15,
-            alignItems: "center",
-            shadowColor: "#000",
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.3,
-            shadowRadius: 8,
-            elevation: 8,
-          }}
+      {/* 🔥 ONLY CHANGED BUTTON (animation added) */}
+      <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+        <TouchableOpacity
+          onPress={handleSubmit}
+          onPressIn={handlePressIn}
+          onPressOut={handlePressOut}
+          disabled={loading}
+          activeOpacity={0.8}
         >
-          <Text className="text-white text-lg font-bold">
-            {loading ? "Adding..." : "Add Bill"}
-          </Text>
-        </LinearGradient>
-      </TouchableOpacity>
+          <LinearGradient
+            colors={["#9333ea", "#c026d3", "#ec4899"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              paddingVertical: 16,
+              borderRadius: 15,
+              alignItems: "center",
+              shadowColor: "#000",
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.3,
+              shadowRadius: 8,
+              elevation: 8,
+            }}
+          >
+            <Text className="text-white text-lg font-bold">
+              {loading ? "Adding..." : "Add Bill"}
+            </Text>
+          </LinearGradient>
+        </TouchableOpacity>
+      </Animated.View>
+
     </ScrollView>
   );
 }
